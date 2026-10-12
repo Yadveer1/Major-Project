@@ -154,11 +154,11 @@ export function LoginPage() {
 
           <button
             type="button"
-            onClick={() => handleDemoFill('staff1@campusos.internal')}
+            onClick={() => handleDemoFill('staff.it@campusos.internal')}
             className="p-2 rounded-lg text-left bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
           >
             <p className="font-semibold text-slate-800 dark:text-slate-200">Staff</p>
-            <p className="text-[10px] text-slate-400 truncate">staff1@campusos.internal</p>
+            <p className="text-[10px] text-slate-400 truncate">staff.it@campusos.internal</p>
           </button>
 
           <button

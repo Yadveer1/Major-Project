@@ -8,6 +8,8 @@
 .env.*.local
 *.env
 !*.env.example
+run-local.bat
+start-dev.bat
 
 # Logs
 logs/

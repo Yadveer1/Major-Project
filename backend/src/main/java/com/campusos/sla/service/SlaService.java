@@ -80,7 +80,7 @@ public class SlaService {
      * Periodic scheduled background job checking for SLA breaches and executing
      * automatic hierarchical escalation (Staff -> Coordinator -> HOD -> Admin).
      */
-    @Scheduled(fixedRate = 60000) // Runs every minute
+    @Scheduled(initialDelay = 60000, fixedRate = 60000) // Runs every minute after 1 min initial delay
     @Transactional
     public void monitorSlaAndTriggerEscalations() {
         Instant now = Instant.now();
