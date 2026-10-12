@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: campusos-backend
+  profiles:
+    active: supabase
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 20MB
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Custom Application Properties
+app:
+  jwt:
+    secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    access-expiration-ms: ${JWT_ACCESS_EXPIRATION:86400000} # 24 hours
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION:604800000} # 7 days
+    issuer: campusos-platform
+  storage:
+    upload-dir: ${FILE_STORAGE_PATH:./uploads}
+    max-file-size-bytes: 15728640 # 15MB
+    allowed-extensions: jpg,jpeg,png,pdf,doc,docx,zip
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: noreply@campusos.internal
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:8080}
+    allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+  sla:
+    critical-hours: 4
+    high-hours: 24
+    medium-hours: 48
+    low-hours: 72

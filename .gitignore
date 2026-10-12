@@ -1,0 +1,57 @@
+# =============================================================================
+# UniNexa - Root .gitignore
+# =============================================================================
+
+# Environments and Secrets
+.env
+.env.local
+.env.*.local
+*.env
+!*.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Agent IDE runtime artifacts
+.gemini/
+.gsd/
+.agent/
+.agents/
+
+# Java / Maven (Backend)
+backend/target/
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+.mvn/wrapper/maven-wrapper.jar
+backend/uploads/
+uploads/
+
+# Node / Frontend
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+dist-ssr/
+.eslintcache
+.stylelintcache

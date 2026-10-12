@@ -1,0 +1,45 @@
+spring:
+  config:
+    activate:
+      on-profile: supabase
+  datasource:
+    url: ${SUPABASE_DB_URL:jdbc:postgresql://your-supabase-project.pooler.supabase.com:5432/postgres?sslmode=require&tcpKeepAlive=true}
+    username: ${SUPABASE_DB_USER:postgres.your-username}
+    password: ${SUPABASE_DB_PASSWORD:your-password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 30000
+      connection-timeout: 20000
+      max-lifetime: 120000
+      keepalive-time: 30000
+      connection-test-query: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+        jdbc:
+          lob:
+            non_contextual_creation: true
+  flyway:
+    enabled: false
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.campusos: DEBUG
+    org.hibernate.SQL: WARN
+
+management:
+  health:
+    redis:
+      enabled: false
