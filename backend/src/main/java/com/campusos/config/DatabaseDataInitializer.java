@@ -31,7 +31,7 @@ import java.util.*;
 @Component
 @Order(10)
 @RequiredArgsConstructor
-public class SupabaseDataInitializer implements ApplicationRunner {
+public class DatabaseDataInitializer implements ApplicationRunner {
 
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
@@ -46,7 +46,7 @@ public class SupabaseDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        log.info("Checking initial system seed data...");
+        log.info("Checking initial system seed data in database...");
 
         // 1. Seed Roles
         Map<RoleType, Role> roleMap = new EnumMap<>(RoleType.class);

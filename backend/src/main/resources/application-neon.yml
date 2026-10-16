@@ -1,23 +1,23 @@
 spring:
   config:
     activate:
-      on-profile: supabase
+      on-profile: neon
   datasource:
-    url: ${SUPABASE_DB_URL:jdbc:postgresql://your-supabase-project.pooler.supabase.com:5432/postgres?sslmode=require&tcpKeepAlive=true}
-    username: ${SUPABASE_DB_USER:postgres.your-username}
-    password: ${SUPABASE_DB_PASSWORD:your-password}
+    url: ${NEON_DB_URL:${DB_URL:jdbc:postgresql://your-neon-project.neon.tech/neondb?sslmode=require}}
+    username: ${NEON_DB_USER:${DB_USERNAME:neondb_owner}}
+    password: ${NEON_DB_PASSWORD:${DB_PASSWORD:your-password}}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: 5
-      minimum-idle: 3
-      idle-timeout: 600000
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 300000
       connection-timeout: 30000
       max-lifetime: 1800000
       keepalive-time: 45000
       connection-test-query: SELECT 1
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate:

@@ -2,7 +2,7 @@ spring:
   application:
     name: campusos-backend
   profiles:
-    active: supabase
+    active: ${SPRING_PROFILES_ACTIVE:neon}
   jackson:
     serialization:
       write-dates-as-timestamps: false
