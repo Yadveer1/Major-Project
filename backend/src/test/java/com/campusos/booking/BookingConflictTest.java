@@ -48,6 +48,9 @@ class BookingConflictTest {
     @Mock
     private AuditLogService auditLogService;
 
+    @Mock
+    private com.campusos.notification.service.NotificationService notificationService;
+
     @InjectMocks
     private BookingService bookingService;
 

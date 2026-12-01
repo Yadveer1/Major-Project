@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -63,6 +63,7 @@ apiClient.interceptors.response.use(
       }
 
       if (isRefreshing) {
+        originalRequest._retry = true;
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         })
@@ -91,7 +92,9 @@ apiClient.interceptors.response.use(
           if (newRefreshToken) {
             localStorage.setItem('campusos_refresh_token', newRefreshToken);
           }
-          apiClient.defaults.headers.common['Authorization'] = `Bearer ${newAccessToken}`;
+          window.dispatchEvent(new CustomEvent('auth:tokens-refreshed', {
+            detail: { accessToken: newAccessToken, refreshToken: newRefreshToken || refreshToken },
+          }));
           processQueue(null, newAccessToken);
           return apiClient(originalRequest);
         } else {

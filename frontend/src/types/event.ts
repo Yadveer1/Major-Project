@@ -4,11 +4,15 @@ export type EventType =
   | 'SEMINAR'
   | 'CULTURAL'
   | 'SPORTS'
-  | 'GUEST_LECTURE'
+  | 'CONFERENCE'
+  | 'WEBINAR'
   | 'OTHER';
 
 export type EventStatus =
   | 'DRAFT'
+  | 'PENDING_APPROVAL'
+  | 'APPROVED'
+  | 'ONGOING'
   | 'PUBLISHED'
   | 'CANCELLED'
   | 'COMPLETED';

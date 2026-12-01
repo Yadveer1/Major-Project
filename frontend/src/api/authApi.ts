@@ -19,8 +19,10 @@ export const authApi = {
   },
 
   getMe: async (): Promise<ApiResponse<UserSummary>> => {
-    const res = await apiClient.get<ApiResponse<UserSummary>>('/auth/me');
-    return res.data;
+    type UserDetail = UserSummary & { department?: { id: number; name: string }; studentProfile?: { rollNumber?: string; batch?: string; semester?: number; section?: string }; facultyProfile?: { employeeId?: string; designation?: string }; staffProfile?: { employeeId?: string; designation?: string } };
+    const res = await apiClient.get<ApiResponse<UserDetail>>('/auth/me');
+    const user = res.data.data;
+    return { ...res.data, data: { ...user, departmentId: user.department?.id, departmentName: user.department?.name, ...user.studentProfile, ...user.facultyProfile, ...user.staffProfile } };
   },
 
   logout: async (refreshToken?: string): Promise<ApiResponse<void>> => {
@@ -31,5 +33,13 @@ export const authApi = {
   refreshToken: async (refreshToken: string): Promise<ApiResponse<AuthResponse>> => {
     const res = await apiClient.post<ApiResponse<AuthResponse>>('/auth/refresh', { refreshToken });
     return res.data;
+  },
+
+  forgotPassword: async (email: string) => {
+    await apiClient.post('/auth/forgot-password', { email });
+  },
+
+  resetPassword: async (token: string, newPassword: string) => {
+    await apiClient.post('/auth/reset-password', { token, newPassword });
   },
 };

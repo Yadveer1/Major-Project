@@ -29,7 +29,7 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
             "(:priority IS NULL OR c.priority = :priority) AND " +
             "(:status IS NULL OR c.status = :status) AND " +
             "(:slaStatus IS NULL OR c.slaStatus = :slaStatus) AND " +
-            "(:query IS NULL OR LOWER(c.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(c.complaintNumber) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(c.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR LOWER(c.complaintNumber) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<Complaint> searchComplaints(
             @Param("reporterId") Long reporterId,
             @Param("categoryId") Long categoryId,

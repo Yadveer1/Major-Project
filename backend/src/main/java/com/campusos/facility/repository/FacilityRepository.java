@@ -24,9 +24,9 @@ public interface FacilityRepository extends JpaRepository<Facility, Long> {
     @Query("SELECT f FROM Facility f WHERE " +
             "(:type IS NULL OR f.facilityType = :type) AND " +
             "(:status IS NULL OR f.status = :status) AND " +
-            "(:building IS NULL OR LOWER(f.building) LIKE LOWER(CONCAT('%', :building, '%'))) AND " +
+            "(CAST(:building AS string) IS NULL OR LOWER(f.building) LIKE LOWER(CONCAT('%', CAST(:building AS string), '%'))) AND " +
             "(:minCapacity IS NULL OR f.capacity >= :minCapacity) AND " +
-            "(:query IS NULL OR LOWER(f.name) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(f.name) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<Facility> searchFacilities(
             @Param("type") FacilityType type,
             @Param("status") FacilityStatus status,

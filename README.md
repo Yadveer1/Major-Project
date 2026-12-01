@@ -9,7 +9,7 @@
 
 CampusOS is a **production-grade modular monolithic backend** designed to unify student grievance redressal, intelligent SLA tracking, concurrency-safe facility bookings, contactless event check-in via QR codes, tamper-proof academic credentials, and campus communication under one robust API ecosystem.
 
-> **Note on Project Scope:** This repository is strictly the **Backend API Platform** (Java 17 / Spring Boot 3). It exposes clean, documented RESTful endpoints and real-time WebSocket STOMP channels ready to be consumed by web and mobile frontends.
+The repository contains both the Spring Boot backend and the React frontend.
 
 ---
 
@@ -75,6 +75,20 @@ CampusOS is a **production-grade modular monolithic backend** designed to unify 
 ---
 
 ## 🚀 Quick Start Guide
+
+To start the backend and frontend together, install Node.js, Java 17 or later, and Maven, configure the existing root `.env` for your database, then run from the project root:
+
+```bash
+npm start
+```
+
+The frontend is available at http://localhost:5173. The command installs missing frontend dependencies, uses the configured database, and stops both services when you press Ctrl+C.
+
+The default backend profile connects to PostgreSQL using `NEON_DB_URL`, `NEON_DB_USER`, and `NEON_DB_PASSWORD`. Configure these in the root `.env`; the profile can update the configured database schema at startup. The frontend can be configured through `frontend/.env` using `VITE_API_BASE_URL` and `VITE_WS_URL` (see `frontend/.env.example`).
+
+For password reset emails, set `MAIL_ENABLED=true`, `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, and any SMTP credentials required by your provider. Set `FRONTEND_URL` to the frontend's public origin. When mail is disabled, reset links are written to the backend log for local development.
+
+To work on the frontend separately, run `npm install` and `npm run dev` in `frontend/`. Use `npm run build` for a production build and `npm test` for frontend tests. Run backend tests with `mvn test` in `backend/`.
 
 ### Option A: Run with Docker Compose (Recommended)
 Launch the entire system (MySQL 8.0, Redis 7.0, and Spring Boot Backend) with a single command:
@@ -167,4 +181,3 @@ For in-depth architectural and operational guides, consult the `docs/` directory
 - [Real-Time Notification Architecture](docs/NOTIFICATION_ARCHITECTURE.md)
 - [Deployment & DevOps Operations](docs/DEPLOYMENT.md)
 - [Testing Strategy & Test Catalog](docs/TESTING.md)
-- [Final Backend Verification Sign-Off](docs/FINAL_BACKEND_VERIFICATION.md)

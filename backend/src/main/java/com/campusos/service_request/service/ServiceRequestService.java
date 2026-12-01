@@ -42,6 +42,7 @@ public class ServiceRequestService {
     private final DepartmentRepository departmentRepository;
     private final SequenceGeneratorService sequenceGeneratorService;
     private final AuditLogService auditLogService;
+    private final com.campusos.notification.service.NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<ServiceRequestDto.ServiceTypeResponse> getActiveServiceTypes() {
@@ -163,6 +164,9 @@ public class ServiceRequestService {
 
         ServiceRequest updated = requestRepository.save(req);
         recordTimeline(updated, "STATUS_UPDATED", currentStatus, nextStatus, actor, dto.getRemarks());
+
+        notificationService.sendNotification(updated.getRequester(), com.campusos.notification.model.NotificationType.REQUEST_UPDATED,
+                "Service request updated", "Your request " + updated.getRequestNumber() + " is now " + nextStatus + ".", "SERVICE_REQUEST", id.toString());
 
         auditLogService.recordAction(currentUser.getEmail(), "UPDATE_SERVICE_REQUEST_STATUS", "SERVICE_REQUEST",
                 id.toString(), currentStatus.name(), nextStatus.name(), null);

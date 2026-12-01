@@ -70,7 +70,7 @@ export function CreateComplaintModal({ isOpen, onClose }: CreateComplaintModalPr
       title,
       description,
       location,
-      categoryId: categoryId ? Number(categoryId) : undefined,
+      categoryCode: categories.find((category) => category.id === categoryId)?.code,
       priority,
     });
   };
@@ -93,7 +93,7 @@ export function CreateComplaintModal({ isOpen, onClose }: CreateComplaintModalPr
             value={categoryId || ''}
             onChange={(e) => setCategoryId(e.target.value ? Number(e.target.value) : undefined)}
             options={categories.map((cat) => ({
-              label: `${cat.name} (${cat.slaHours || 24}h SLA)`,
+              label: cat.name,
               value: cat.id,
             }))}
             helperText="Auto-assigned to the appropriate department"
@@ -107,7 +107,7 @@ export function CreateComplaintModal({ isOpen, onClose }: CreateComplaintModalPr
               { label: 'Low — Routine issue', value: 'LOW' },
               { label: 'Medium — Normal attention', value: 'MEDIUM' },
               { label: 'High — Immediate concern', value: 'HIGH' },
-              { label: 'Urgent — Safety / Critical outage', value: 'URGENT' },
+              { label: 'Critical — Safety / Critical outage', value: 'CRITICAL' },
             ]}
           />
         </div>

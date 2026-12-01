@@ -120,6 +120,7 @@ public class ClubDto {
         private UserDto.SummaryResponse studentCoordinator;
         private String logo;
         private boolean active;
+        private long memberCount;
         private List<MemberResponse> members;
         private Instant createdAt;
 

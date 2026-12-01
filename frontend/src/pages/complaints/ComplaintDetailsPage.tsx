@@ -17,11 +17,13 @@ import {
   Star,
 } from 'lucide-react';
 import { complaintApi } from '@/api/complaintApi';
+import { departmentApi } from '@/api/departmentApi';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
 import { StatusBadge, PriorityBadge, SlaBadge, RoleBadge } from '@/components/ui/Badge';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { Modal } from '@/components/ui/Modal';
 import { FeedbackModal } from '@/features/feedback/FeedbackModal';
@@ -39,8 +41,17 @@ export function ComplaintDetailsPage() {
   const [isResolveModalOpen, setIsResolveModalOpen] = useState(false);
   const [resolutionNote, setResolutionNote] = useState('');
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isReopenOpen, setIsReopenOpen] = useState(false);
+  const [reopenReason, setReopenReason] = useState('');
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [assignRemarks, setAssignRemarks] = useState('');
+  const [assignDepartmentId, setAssignDepartmentId] = useState('');
+
+  const { data: departments = [] } = useQuery({
+    queryKey: ['active-departments'],
+    queryFn: async () => (await departmentApi.getActiveDepartments()).data,
+    enabled: isAssignModalOpen,
+  });
 
   const { data: complaint, isLoading, isError } = useQuery({
     queryKey: ['complaint', id],
@@ -88,17 +99,40 @@ export function ComplaintDetailsPage() {
     },
   });
 
+  const startWorkMutation = useMutation({
+    mutationFn: () => complaintApi.updateStatus(id!, { status: 'IN_PROGRESS' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['complaint', id] });
+      toast.success('Complaint is in progress');
+    },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update complaint'),
+  });
+
+  const reopenMutation = useMutation({
+    mutationFn: () => complaintApi.reopen(id!, reopenReason),
+    onSuccess: () => {
+      setIsReopenOpen(false);
+      setReopenReason('');
+      queryClient.invalidateQueries({ queryKey: ['complaint', id] });
+      queryClient.invalidateQueries({ queryKey: ['complaints'] });
+      toast.success('Complaint reopened');
+    },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to reopen complaint'),
+  });
+
   // Assign Mutation
   const assignMutation = useMutation({
     mutationFn: () => {
       if (!id) throw new Error('No complaint ID');
       return complaintApi.assignComplaint(id, {
+        departmentId: Number(assignDepartmentId),
         remarks: assignRemarks,
       });
     },
     onSuccess: () => {
       setIsAssignModalOpen(false);
       setAssignRemarks('');
+      setAssignDepartmentId('');
       queryClient.invalidateQueries({ queryKey: ['complaint', id] });
       toast.success('Complaint assigned successfully');
     },
@@ -181,7 +215,8 @@ export function ComplaintDetailsPage() {
             </Button>
           )}
 
-          {isStaffOrAdmin && complaint.status !== 'RESOLVED' && complaint.status !== 'CLOSED' && (
+          {isStaffOrAdmin && complaint.status === 'SUBMITTED' && <Button size="sm" variant="outline" onClick={() => startWorkMutation.mutate()} isLoading={startWorkMutation.isPending}>Start Work</Button>}
+          {isStaffOrAdmin && ['ASSIGNED', 'IN_PROGRESS', 'REOPENED'].includes(complaint.status) && (
             <Button
               variant="success"
               size="sm"
@@ -202,6 +237,7 @@ export function ComplaintDetailsPage() {
               Rate Resolution
             </Button>
           )}
+          {isReporter && complaint.status === 'RESOLVED' && <Button variant="outline" size="sm" onClick={() => setIsReopenOpen(true)}>Reopen Complaint</Button>}
         </div>
       </div>
 
@@ -504,6 +540,7 @@ export function ComplaintDetailsPage() {
           }}
           className="space-y-4"
         >
+          <Select label="Department" placeholder="Select a department" value={assignDepartmentId} onChange={(e) => setAssignDepartmentId(e.target.value)} options={departments.map((department) => ({ label: department.name, value: department.id }))} required />
           <Textarea
             label="Assignment Remarks / Special Instructions"
             placeholder="e.g. Assigned to Network Maintenance Team for router replacement"
@@ -524,6 +561,12 @@ export function ComplaintDetailsPage() {
       </Modal>
 
       {/* Feedback Modal */}
+      <Modal isOpen={isReopenOpen} onClose={() => setIsReopenOpen(false)} title="Reopen complaint">
+        <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); reopenMutation.mutate(); }}>
+          <Textarea label="Why does the issue need further work?" value={reopenReason} onChange={(event) => setReopenReason(event.target.value)} required />
+          <Button type="submit" isLoading={reopenMutation.isPending}>Reopen Complaint</Button>
+        </form>
+      </Modal>
       <FeedbackModal
         isOpen={isFeedbackOpen}
         onClose={() => setIsFeedbackOpen(false)}

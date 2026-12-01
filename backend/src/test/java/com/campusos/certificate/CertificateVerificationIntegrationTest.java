@@ -52,7 +52,7 @@ class CertificateVerificationIntegrationTest {
     private String validCertificateNumber;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         certificateRepository.deleteAll();
         Role studentRole = roleRepository.findByName(RoleType.STUDENT).orElseGet(() ->
                 roleRepository.save(Role.builder().name(RoleType.STUDENT).build()));
@@ -89,7 +89,7 @@ class CertificateVerificationIntegrationTest {
                 .certificateType(CertificateType.WINNER)
                 .issueDate(LocalDate.now())
                 .institution("CampusOS Smart University")
-                .verificationHash("d41d8cd98f00b204e9800998ecf8427e")
+                .verificationHash(java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest((validCertificateNumber + ":" + student.getId() + ":" + event.getId() + ":" + LocalDate.now()).getBytes(java.nio.charset.StandardCharsets.UTF_8))))
                 .description("Award for First Place")
                 .build());
     }

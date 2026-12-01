@@ -13,6 +13,7 @@ const LandingPage = lazy(() => import('@/pages/public/LandingPage').then((m) => 
 const LoginPage = lazy(() => import('@/pages/public/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('@/pages/public/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const ForgotPasswordPage = lazy(() => import('@/pages/public/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('@/pages/public/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
 const VerifyCertificatePage = lazy(() => import('@/pages/public/VerifyCertificatePage').then((m) => ({ default: m.VerifyCertificatePage })));
 const UnauthorizedPage = lazy(() => import('@/pages/public/UnauthorizedPage').then((m) => ({ default: m.UnauthorizedPage })));
 const NotFoundPage = lazy(() => import('@/pages/public/UnauthorizedPage').then((m) => ({ default: m.NotFoundPage })));
@@ -94,6 +95,7 @@ export function AppRoutes() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
         </Route>
 

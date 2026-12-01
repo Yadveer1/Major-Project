@@ -27,7 +27,11 @@ export function NotificationCenter() {
     ? (rawNotifications as any).content
     : [];
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: ['notifications', 'unread-count'],
+    queryFn: notificationApi.getUnreadCount,
+    refetchInterval: 30000,
+  });
 
   const markReadMutation = useMutation({
     mutationFn: (id: number) => notificationApi.markAsRead(id),
@@ -56,6 +60,9 @@ export function NotificationCenter() {
       switch (item.referenceType.toUpperCase()) {
         case 'COMPLAINT':
           navigate(`/complaints/${item.referenceId}`);
+          break;
+        case 'SERVICE_REQUEST':
+          navigate(`/requests/${item.referenceId}`);
           break;
         case 'BOOKING':
           navigate('/bookings');

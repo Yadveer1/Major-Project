@@ -3,6 +3,10 @@ import { ApiResponse } from '@/types/common';
 import { NotificationResponse } from '@/types/notification';
 
 export const notificationApi = {
+  getUnreadCount: async (): Promise<number> => {
+    const res = await apiClient.get<ApiResponse<{ unreadCount: number }>>('/notifications/unread-count');
+    return res.data.data.unreadCount;
+  },
   getNotifications: async (unreadOnly = false): Promise<ApiResponse<NotificationResponse[]>> => {
     const res = await apiClient.get<ApiResponse<any>>('/notifications', {
       params: { unreadOnly },

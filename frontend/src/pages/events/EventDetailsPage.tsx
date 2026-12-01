@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -50,7 +51,7 @@ export function EventDetailsPage() {
     user?.role === 'SUPER_ADMIN' ||
     user?.role === 'STAFF' ||
     user?.role === 'CLUB_COORDINATOR' ||
-    user?.role === 'HOD';
+    user?.role === 'FACULTY';
 
   // 1. Registration Mutation
   const registerMutation = useMutation({
@@ -66,6 +67,26 @@ export function EventDetailsPage() {
     onError: (err: any) => {
       toast.error(err.response?.data?.message || 'Registration failed');
     },
+  });
+
+  const cancelRegistrationMutation = useMutation({
+    mutationFn: () => eventApi.cancelRegistration(id!),
+    onSuccess: () => {
+      toast.success('Registration cancelled');
+      queryClient.invalidateQueries({ queryKey: ['event', id] });
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+    },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Cancellation failed'),
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: () => eventApi.updateStatus(id!, 'APPROVED'),
+    onSuccess: () => {
+      toast.success('Event approved');
+      queryClient.invalidateQueries({ queryKey: ['event', id] });
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+    },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Event approval failed'),
   });
 
   // 2. Generate QR Mutation
@@ -133,6 +154,7 @@ export function EventDetailsPage() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
+          {['ADMIN', 'SUPER_ADMIN', 'HOD'].includes(user?.role || '') && event.status === 'PENDING_APPROVAL' && <Button onClick={() => approveMutation.mutate()} isLoading={approveMutation.isPending}>Approve Event</Button>}
           <Link
             to="/events"
             className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
@@ -165,12 +187,13 @@ export function EventDetailsPage() {
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold text-xs border border-emerald-200">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Registered</span>
+              <Button size="sm" variant="outline" onClick={() => cancelRegistrationMutation.mutate()} isLoading={cancelRegistrationMutation.isPending}>Cancel</Button>
             </div>
           ) : (
             <Button
               onClick={() => registerMutation.mutate()}
               isLoading={registerMutation.isPending}
-              disabled={seatsLeft === 0}
+              disabled={seatsLeft === 0 || !['APPROVED', 'PUBLISHED', 'ONGOING'].includes(event.status)}
             >
               {seatsLeft === 0 ? 'Capacity Full' : 'Register for Event'}
             </Button>
@@ -298,7 +321,7 @@ export function EventDetailsPage() {
             </p>
             {qrToken && (
               <div className="my-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-dashed border-brand-500 flex flex-col items-center justify-center">
-                <QrCode className="w-24 h-24 text-brand-600 mb-2 animate-pulse" />
+                <div className="bg-white p-3 rounded-lg mb-2"><QRCodeSVG value={qrToken} size={192} level="M" /></div>
                 <span className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider">
                   Live Attendance Token:
                 </span>

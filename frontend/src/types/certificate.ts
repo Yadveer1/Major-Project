@@ -1,8 +1,9 @@
 export type CertificateType =
   | 'PARTICIPATION'
-  | 'MERIT'
-  | 'COMPLETION'
-  | 'APPRECIATION'
+  | 'VOLUNTEER'
+  | 'RUNNER_UP'
+  | 'COORDINATOR'
+  | 'ORGANIZER'
   | 'WINNER';
 
 export interface CertificateResponse {

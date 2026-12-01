@@ -56,9 +56,11 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public EventDto.Response getEventById(Long id) {
+    public EventDto.Response getEventById(Long id, UserPrincipal currentUser) {
         Event event = getEventEntity(id);
-        return EventDto.Response.fromEntity(event);
+        EventDto.Response response = EventDto.Response.fromEntity(event);
+        response.setRegistered(currentUser != null && registrationRepository.existsByEventIdAndStudentIdAndStatus(id, currentUser.getId(), RegistrationStatus.REGISTERED));
+        return response;
     }
 
     @Transactional
@@ -163,12 +165,12 @@ public class EventService {
             throw new DuplicateResourceException("You are already registered for this event");
         }
 
-        EventRegistration registration = EventRegistration.builder()
+        EventRegistration registration = registrationRepository.findByEventIdAndStudentId(eventId, student.getId()).orElseGet(() -> EventRegistration.builder()
                 .event(event)
                 .student(student)
-                .status(RegistrationStatus.REGISTERED)
-                .registeredAt(Instant.now())
-                .build();
+                .build());
+        registration.setStatus(RegistrationStatus.REGISTERED);
+        registration.setRegisteredAt(Instant.now());
 
         EventRegistration saved = registrationRepository.save(registration);
 

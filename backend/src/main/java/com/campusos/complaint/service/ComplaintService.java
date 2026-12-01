@@ -46,6 +46,7 @@ public class ComplaintService {
     private final DuplicateComplaintDetectionService duplicateDetectionService;
     private final SlaService slaService;
     private final AuditLogService auditLogService;
+    private final com.campusos.notification.service.NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<ComplaintDto.CategoryResponse> getActiveCategories() {
@@ -197,6 +198,9 @@ public class ComplaintService {
         String note = (dto.getRemarks() != null) ? dto.getRemarks() : "Assigned to staff";
         recordTimeline(updated, "COMPLAINT_ASSIGNED", fromStatus, updated.getStatus(), actor, note);
 
+        notificationService.sendNotification(updated.getReporter(), com.campusos.notification.model.NotificationType.COMPLAINT_ASSIGNED,
+                "Complaint assigned", "Your complaint " + updated.getComplaintNumber() + " has been assigned.", "COMPLAINT", id.toString());
+
         auditLogService.recordAction(currentUser.getEmail(), "ASSIGN_COMPLAINT", "COMPLAINT",
                 id.toString(), fromStatus.name(), updated.getStatus().name(), null);
 
@@ -229,6 +233,9 @@ public class ComplaintService {
 
         Complaint updated = complaintRepository.save(complaint);
         recordTimeline(updated, "STATUS_UPDATED", currentStatus, nextStatus, actor, dto.getNote());
+
+        notificationService.sendNotification(updated.getReporter(), com.campusos.notification.model.NotificationType.COMPLAINT_UPDATED,
+                "Complaint updated", "Your complaint " + updated.getComplaintNumber() + " is now " + nextStatus + ".", "COMPLAINT", id.toString());
 
         auditLogService.recordAction(currentUser.getEmail(), "UPDATE_COMPLAINT_STATUS", "COMPLAINT",
                 id.toString(), currentStatus.name(), nextStatus.name(), null);

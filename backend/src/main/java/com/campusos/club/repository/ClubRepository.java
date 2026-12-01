@@ -20,7 +20,7 @@ public interface ClubRepository extends JpaRepository<Club, Long> {
     @Query("SELECT c FROM Club c WHERE " +
             "(:deptId IS NULL OR c.department.id = :deptId) AND " +
             "(:active IS NULL OR c.active = :active) AND " +
-            "(:query IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(c.code) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR LOWER(c.code) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<Club> searchClubs(
             @Param("deptId") Long deptId,
             @Param("active") Boolean active,

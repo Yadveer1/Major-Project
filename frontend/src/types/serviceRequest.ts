@@ -1,11 +1,12 @@
 export type ServiceRequestStatus =
   | 'SUBMITTED'
-  | 'PENDING_APPROVAL'
+  | 'UNDER_REVIEW'
   | 'APPROVED'
   | 'IN_PROGRESS'
-  | 'FULFILLED'
+  | 'ASSIGNED'
+  | 'COMPLETED'
   | 'REJECTED'
-  | 'CANCELLED';
+  | 'CLOSED';
 
 export interface ServiceTypeResponse {
   id: number;

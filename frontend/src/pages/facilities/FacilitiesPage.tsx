@@ -36,9 +36,8 @@ export function FacilitiesPage() {
   const filteredFacilities = facilities.filter((f) => {
     const matchesSearch =
       f.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      f.building.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      f.code.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = !selectedType || f.type === selectedType;
+      (f.building || '').toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesType = !selectedType || f.facilityType === selectedType;
     return matchesSearch && matchesType;
   });
 
@@ -66,7 +65,7 @@ export function FacilitiesPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <div className="sm:col-span-2">
           <Input
-            placeholder="Search by facility name, code, or building..."
+            placeholder="Search by facility name or building..."
             leftIcon={<Search className="w-4 h-4" />}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -79,9 +78,12 @@ export function FacilitiesPage() {
           options={[
             { label: 'Auditorium', value: 'AUDITORIUM' },
             { label: 'Seminar Hall', value: 'SEMINAR_HALL' },
-            { label: 'Computer / Tech Lab', value: 'LAB' },
-            { label: 'Sports Ground / Arena', value: 'SPORTS_GROUND' },
+            { label: 'Computer / Tech Lab', value: 'LABORATORY' },
+            { label: 'Sports Ground / Arena', value: 'SPORTS_FACILITY' },
             { label: 'Conference Room', value: 'CONFERENCE_ROOM' },
+            { label: 'Meeting Room', value: 'MEETING_ROOM' },
+            { label: 'Workshop', value: 'WORKSHOP' },
+            { label: 'Other', value: 'OTHER' },
             { label: 'Classroom', value: 'CLASSROOM' },
           ]}
         />
@@ -110,18 +112,15 @@ export function FacilitiesPage() {
               <div className="p-6 space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400">
-                      {facility.code}
-                    </span>
                     <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                       {facility.name}
                     </h3>
                   </div>
-                  {facility.status === 'ACTIVE' ? (
+                  {facility.status === 'AVAILABLE' ? (
                     <Badge variant="success" dot>
                       Active
                     </Badge>
-                  ) : facility.status === 'MAINTENANCE' ? (
+                  ) : facility.status === 'UNDER_MAINTENANCE' ? (
                     <Badge variant="warning" dot>
                       Maintenance
                     </Badge>
@@ -150,7 +149,7 @@ export function FacilitiesPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Type:</span>
-                    <span className="font-medium">{facility.type.replace('_', ' ')}</span>
+                    <span className="font-medium">{facility.facilityType.replaceAll('_', ' ')}</span>
                   </div>
                 </div>
 
@@ -160,7 +159,7 @@ export function FacilitiesPage() {
                       Equipment
                     </span>
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
-                      {facility.equipment.map((item, idx) => (
+                      {facility.equipment.split(',').map((item, idx) => (
                         <span
                           key={idx}
                           className="px-2 py-0.5 rounded-md text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
@@ -178,9 +177,9 @@ export function FacilitiesPage() {
                   className="w-full"
                   variant="outline"
                   onClick={() => navigate(`/bookings?facilityId=${facility.id}`)}
-                  disabled={facility.status !== 'ACTIVE'}
+                  disabled={facility.status !== 'AVAILABLE'}
                 >
-                  {facility.status === 'ACTIVE' ? 'Book Facility' : 'Unavailable'}
+                  {facility.status === 'AVAILABLE' ? 'Book Facility' : 'Unavailable'}
                 </Button>
               </div>
             </div>

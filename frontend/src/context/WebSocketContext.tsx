@@ -35,7 +35,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return;
     }
 
-    const wsUrl = import.meta.env.VITE_WS_URL || 'http://localhost:8080/ws';
+    const wsUrl = new URL(import.meta.env.VITE_WS_URL || '/ws', window.location.origin).href;
 
     const client = new Client({
       webSocketFactory: () => new SockJS(wsUrl),
@@ -56,10 +56,6 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           handleIncomingNotification(message);
         });
 
-        // 2. Subscribe to general public notifications (bulletins, campus alerts)
-        client.subscribe('/topic/broadcast', (message: IMessage) => {
-          handleIncomingNotification(message);
-        });
       },
       onDisconnect: () => {
         setIsConnected(false);
@@ -98,19 +94,22 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         // Invalidate appropriate TanStack queries
         queryClient.invalidateQueries({ queryKey: ['notifications'] });
 
-        if (payload.type === 'COMPLAINT_UPDATE') {
+        if (payload.referenceType === 'COMPLAINT') {
           queryClient.invalidateQueries({ queryKey: ['complaints'] });
           if (payload.referenceId) {
             queryClient.invalidateQueries({ queryKey: ['complaint', payload.referenceId] });
           }
-        } else if (payload.type === 'BOOKING_UPDATE') {
-          queryClient.invalidateQueries({ queryKey: ['bookings'] });
-          queryClient.invalidateQueries({ queryKey: ['my-bookings'] });
-        } else if (payload.type === 'EVENT_UPDATE') {
+        } else if (payload.referenceType === 'SERVICE_REQUEST') {
+          queryClient.invalidateQueries({ queryKey: ['service-requests'] });
+          queryClient.invalidateQueries({ queryKey: ['service-request', payload.referenceId] });
+        } else if (payload.referenceType === 'BOOKING') {
+          queryClient.invalidateQueries({ queryKey: ['bookings-all'] });
+          queryClient.invalidateQueries({ queryKey: ['bookings-me'] });
+        } else if (payload.referenceType === 'EVENT') {
           queryClient.invalidateQueries({ queryKey: ['events'] });
-        } else if (payload.type === 'CERTIFICATE_ISSUED') {
+        } else if (payload.referenceType === 'CERTIFICATE') {
           queryClient.invalidateQueries({ queryKey: ['my-certificates'] });
-        } else if (payload.type === 'NOTICE_PUBLISHED') {
+        } else if (payload.referenceType === 'NOTICE') {
           queryClient.invalidateQueries({ queryKey: ['notices'] });
         }
       } catch (err) {
@@ -132,6 +131,8 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     switch (referenceType.toUpperCase()) {
       case 'COMPLAINT':
         return `/complaints/${referenceId}`;
+      case 'SERVICE_REQUEST':
+        return `/requests/${referenceId}`;
       case 'BOOKING':
         return `/bookings`;
       case 'EVENT':

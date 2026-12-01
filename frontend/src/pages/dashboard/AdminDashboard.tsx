@@ -138,7 +138,7 @@ export function AdminDashboard() {
               <Building2 className="w-5 h-5 text-emerald-600" />
             </div>
             <p className="text-3xl font-extrabold text-emerald-600 mt-2">
-              {metrics?.facilityUtilizationRate !== undefined ? `${metrics.facilityUtilizationRate}%` : '68%'}
+              {metrics?.facilityUtilizationRate !== undefined ? `${metrics.facilityUtilizationRate}%` : '—'}
             </p>
             <p className="text-[11px] text-slate-400 mt-1">Active booking load</p>
           </div>

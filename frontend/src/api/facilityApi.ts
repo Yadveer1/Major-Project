@@ -11,8 +11,8 @@ import {
 
 export const facilityApi = {
   listFacilities: async (): Promise<ApiResponse<FacilityResponse[]>> => {
-    const res = await apiClient.get<ApiResponse<FacilityResponse[]>>('/facilities');
-    return res.data;
+    const res = await apiClient.get<ApiResponse<PageResponse<FacilityResponse>>>('/facilities', { params: { size: 1000 } });
+    return { ...res.data, data: res.data.data.content };
   },
 
   getFacilityById: async (id: number | string): Promise<ApiResponse<FacilityResponse>> => {
@@ -48,19 +48,23 @@ export const bookingApi = {
   },
 
   listMyBookings: async (): Promise<ApiResponse<BookingResponse[]>> => {
-    const res = await apiClient.get<ApiResponse<BookingResponse[]>>('/bookings/me');
-    return res.data;
+    const res = await bookingApi.listAllBookings({ page: 0, size: 1000 });
+    return { ...res, data: res.data.content };
   },
 
   listAllBookings: async (params: BookingSearchParams = {}): Promise<ApiResponse<PageResponse<BookingResponse>>> => {
     const res = await apiClient.get<ApiResponse<PageResponse<BookingResponse>>>('/bookings', {
-      params,
+      params: { ...params, bookingDate: params.date, date: undefined },
     });
     return res.data;
   },
 
   decideBooking: async (id: number | string, payload: DecideBookingRequest): Promise<ApiResponse<BookingResponse>> => {
     const res = await apiClient.patch<ApiResponse<BookingResponse>>(`/bookings/${id}/approval`, payload);
+    return res.data;
+  },
+  cancelBooking: async (id: number | string): Promise<ApiResponse<BookingResponse>> => {
+    const res = await apiClient.post<ApiResponse<BookingResponse>>(`/bookings/${id}/cancel`);
     return res.data;
   },
 };

@@ -42,7 +42,7 @@ export function StaffDashboard() {
   const pendingRequests = requestsData?.content || [];
 
   const urgentCount = complaints.filter(
-    (c) => c.priority === 'URGENT' || c.priority === 'HIGH'
+    (c) => c.priority === 'CRITICAL' || c.priority === 'HIGH'
   ).length;
 
   return (

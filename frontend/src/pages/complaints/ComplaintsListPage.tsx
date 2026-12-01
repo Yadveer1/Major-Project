@@ -116,7 +116,7 @@ export function ComplaintsListPage() {
             setPage(0);
           }}
           options={[
-            { label: 'Urgent', value: 'URGENT' },
+            { label: 'Critical', value: 'CRITICAL' },
             { label: 'High', value: 'HIGH' },
             { label: 'Medium', value: 'MEDIUM' },
             { label: 'Low', value: 'LOW' },

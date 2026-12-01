@@ -1,5 +1,5 @@
-export type TargetAudience = 'ALL' | 'STUDENTS' | 'FACULTY' | 'STAFF';
-export type NoticePriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+export type TargetAudience = 'ALL' | 'FACULTY' | 'STAFF';
+export type NoticePriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export interface NoticeResponse {
   id: number;

@@ -6,6 +6,9 @@ import com.campusos.user.model.User;
 import com.campusos.user.model.UserStatus;
 import com.campusos.user.repository.RoleRepository;
 import com.campusos.user.repository.UserRepository;
+import com.campusos.notice.repository.NoticeRepository;
+import com.campusos.notice.model.Notice;
+import com.campusos.notice.model.NoticeTargetAudience;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,6 +24,8 @@ import java.util.UUID;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.hasItem;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -39,6 +44,9 @@ class RbacSecurityIntegrationTest {
 
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
+
+    @Autowired
+    private NoticeRepository noticeRepository;
 
     private String studentToken;
     private String adminToken;
@@ -99,5 +107,18 @@ class RbacSecurityIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    void studentWithoutDepartmentCannotSeeStaffNotice() throws Exception {
+        User author = userRepository.findByEmailIgnoreCase("admin@campusos.internal").orElseThrow();
+        String title = "Staff only " + UUID.randomUUID();
+        Notice notice = noticeRepository.save(Notice.builder().title(title).content("Staff notice").author(author)
+                .targetAudience(NoticeTargetAudience.STAFF).build());
+        mockMvc.perform(get("/api/v1/notices").header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content[*].title", not(hasItem(title))));
+        mockMvc.perform(get("/api/v1/notices/" + notice.getId()).header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isNotFound());
     }
 }

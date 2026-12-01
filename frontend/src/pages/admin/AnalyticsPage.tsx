@@ -33,38 +33,20 @@ export function AnalyticsPage() {
   const deptData = analytics?.byDepartment?.map((d) => ({
     name: d.departmentName,
     count: d.count,
-  })) || [
-    { name: 'Computer Science', count: 18 },
-    { name: 'Electrical Eng.', count: 12 },
-    { name: 'Mechanical Eng.', count: 9 },
-    { name: 'Hostel Facilities', count: 24 },
-    { name: 'Campus Network', count: 31 },
-  ];
+  })) || [];
 
   const priorityData = analytics?.byPriority?.map((p) => ({
     name: p.priority,
     value: p.count,
-  })) || [
-    { name: 'LOW', value: 14 },
-    { name: 'MEDIUM', value: 45 },
-    { name: 'HIGH', value: 22 },
-    { name: 'URGENT', value: 8 },
-  ];
+  })) || [];
 
   const trendData = analytics?.monthlyTrend?.map((m) => ({
     month: m.month,
     Received: m.count,
     Resolved: m.resolvedCount,
-  })) || [
-    { month: 'May', Received: 20, Resolved: 18 },
-    { month: 'Jun', Received: 28, Resolved: 25 },
-    { month: 'Jul', Received: 35, Resolved: 32 },
-    { month: 'Aug', Received: 42, Resolved: 40 },
-    { month: 'Sep', Received: 48, Resolved: 45 },
-    { month: 'Oct', Received: 30, Resolved: 28 },
-  ];
+  })) || [];
 
-  const slaPercentage = analytics?.slaCompliancePercentage ?? 94.6;
+  const slaPercentage = analytics?.slaCompliancePercentage;
 
   return (
     <div className="space-y-8">
@@ -87,11 +69,11 @@ export function AnalyticsPage() {
               Overall SLA Compliance
             </span>
             <p className="text-3xl font-extrabold text-emerald-600 mt-1">
-              {slaPercentage}%
+              {slaPercentage == null ? '—' : `${slaPercentage}%`}
             </p>
             <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-              Above institutional 90% benchmark
+              SLA compliance is not supplied by the server
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center font-bold">
@@ -105,11 +87,11 @@ export function AnalyticsPage() {
               Average Resolution Velocity
             </span>
             <p className="text-3xl font-extrabold text-brand-600 mt-1">
-              {analytics?.averageResolutionHours ?? 18.4} hrs
+              {analytics?.averageResolutionHours ?? '—'} hrs
             </p>
             <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
               <Clock className="w-3.5 h-3.5 text-brand-500" />
-              Median turnaround across departments
+              Average turnaround across departments
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/40 text-brand-600 flex items-center justify-center font-bold">
@@ -120,12 +102,12 @@ export function AnalyticsPage() {
         <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
             <span className="text-xs font-semibold text-slate-400 uppercase">
-              Resolved This Quarter
+              Resolved Complaints
             </span>
-            <p className="text-3xl font-extrabold text-purple-600 mt-1">188</p>
+            <p className="text-3xl font-extrabold text-purple-600 mt-1">{analytics?.resolvedComplaints ?? '—'}</p>
             <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5 text-purple-500" />
-              +14% efficiency vs previous term
+              Current resolved count
             </p>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 flex items-center justify-center font-bold">

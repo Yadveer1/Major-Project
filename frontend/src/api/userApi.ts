@@ -40,7 +40,7 @@ export const userApi = {
   },
 
   changePassword: async (id: number | string, payload: PasswordChangeRequest): Promise<ApiResponse<void>> => {
-    const res = await apiClient.post<ApiResponse<void>>(`/users/${id}/change-password`, payload);
+    const res = await apiClient.post<ApiResponse<void>>(`/users/${id}/change-password`, { currentPassword: payload.oldPassword, newPassword: payload.newPassword });
     return res.data;
   },
 };

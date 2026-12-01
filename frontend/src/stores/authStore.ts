@@ -77,7 +77,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    const refreshToken = get().refreshToken;
+    const refreshToken = localStorage.getItem('campusos_refresh_token');
     try {
       if (refreshToken) {
         await authApi.logout(refreshToken);
@@ -142,6 +142,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
 // Listen for global unauthorized events from axios interceptor
 if (typeof window !== 'undefined') {
+  window.addEventListener('auth:tokens-refreshed', (event: Event) => {
+    const { accessToken, refreshToken } = (event as CustomEvent<{ accessToken: string; refreshToken: string }>).detail;
+    useAuthStore.setState({ accessToken, refreshToken });
+  });
   window.addEventListener('auth:unauthorized', () => {
     useAuthStore.getState().logout();
   });

@@ -13,4 +13,5 @@ public interface ClubMemberRepository extends JpaRepository<ClubMember, Long> {
     List<ClubMember> findAllByUserIdAndActiveTrue(Long userId);
     Optional<ClubMember> findByClubIdAndUserId(Long clubId, Long userId);
     boolean existsByClubIdAndUserId(Long clubId, Long userId);
+    long countByClubIdAndActiveTrue(Long clubId);
 }

@@ -49,6 +49,7 @@ export function EventsPage() {
     user?.role === 'ADMIN' ||
     user?.role === 'SUPER_ADMIN' ||
     user?.role === 'CLUB_COORDINATOR' ||
+    user?.role === 'FACULTY' ||
     user?.role === 'HOD';
 
   const { data: eventsData, isLoading } = useQuery({
@@ -64,7 +65,7 @@ export function EventsPage() {
   const createEventMutation = useMutation({
     mutationFn: eventApi.createEvent,
     onSuccess: (res) => {
-      toast.success('Event published successfully');
+      toast.success('Event created successfully');
       queryClient.invalidateQueries({ queryKey: ['events'] });
       setIsCreateOpen(false);
       navigate(`/events/${res.data.id}`);
@@ -146,7 +147,9 @@ export function EventsPage() {
             { label: 'Seminar / Talk', value: 'SEMINAR' },
             { label: 'Cultural Activity', value: 'CULTURAL' },
             { label: 'Sports Event', value: 'SPORTS' },
-            { label: 'Guest Lecture', value: 'GUEST_LECTURE' },
+            { label: 'Conference', value: 'CONFERENCE' },
+            { label: 'Webinar', value: 'WEBINAR' },
+            { label: 'Other', value: 'OTHER' },
           ]}
         />
       </div>
@@ -254,7 +257,9 @@ export function EventsPage() {
                 { label: 'Seminar / Talk', value: 'SEMINAR' },
                 { label: 'Cultural Activity', value: 'CULTURAL' },
                 { label: 'Sports Event', value: 'SPORTS' },
-                { label: 'Guest Lecture', value: 'GUEST_LECTURE' },
+                { label: 'Conference', value: 'CONFERENCE' },
+                { label: 'Webinar', value: 'WEBINAR' },
+                { label: 'Other', value: 'OTHER' },
               ]}
             />
             <Input

@@ -40,7 +40,11 @@ public class ClubService {
     @Transactional(readOnly = true)
     public Page<ClubDto.Response> searchClubs(Long deptId, Boolean active, String query, Pageable pageable) {
         return clubRepository.searchClubs(deptId, active, query, pageable)
-                .map(ClubDto.Response::fromEntity);
+                .map(club -> {
+                    ClubDto.Response response = ClubDto.Response.fromEntity(club);
+                    response.setMemberCount(memberRepository.countByClubIdAndActiveTrue(club.getId()));
+                    return response;
+                });
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +53,24 @@ public class ClubService {
         ClubDto.Response response = ClubDto.Response.fromEntity(club);
         List<ClubMember> members = memberRepository.findAllByClubIdAndActiveTrue(id);
         response.setMembers(members.stream().map(ClubDto.MemberResponse::fromEntity).toList());
+        response.setMemberCount(members.size());
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClubDto.RecruitmentResponse> getRecruitments(Long clubId) {
+        getClubEntity(clubId);
+        return recruitmentRepository.findAllByClubIdAndOpenTrue(clubId).stream()
+                .map(ClubDto.RecruitmentResponse::fromEntity).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClubDto.ApplicationResponse> getApplications(Long recruitmentId, UserPrincipal currentUser) {
+        ClubRecruitment recruitment = recruitmentRepository.findById(recruitmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("ClubRecruitment", "id", recruitmentId));
+        validateClubCoordinatorAccess(recruitment.getClub(), currentUser);
+        return applicationRepository.findAllByRecruitmentId(recruitmentId).stream()
+                .map(ClubDto.ApplicationResponse::fromEntity).toList();
     }
 
     @Transactional

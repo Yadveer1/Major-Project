@@ -30,7 +30,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             "(:clubId IS NULL OR e.club.id = :clubId) AND " +
             "(:deptId IS NULL OR e.department.id = :deptId) AND " +
             "(:eventDate IS NULL OR e.eventDate = :eventDate) AND " +
-            "(:query IS NULL OR LOWER(e.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(e.eventNumber) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(e.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR LOWER(e.eventNumber) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<Event> searchEvents(
             @Param("status") EventStatus status,
             @Param("eventType") EventType eventType,

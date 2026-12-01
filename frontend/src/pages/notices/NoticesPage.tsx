@@ -33,14 +33,15 @@ export function NoticesPage() {
   // Publish Form State
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [priority, setPriority] = useState<NoticePriority>('NORMAL');
+  const [priority, setPriority] = useState<NoticePriority>('MEDIUM');
   const [targetAudience, setTargetAudience] = useState<TargetAudience>('ALL');
   const [pinned, setPinned] = useState(false);
 
   const isStaffOrAdmin =
     user?.role === 'ADMIN' ||
     user?.role === 'SUPER_ADMIN' ||
-    user?.role === 'HOD';
+    user?.role === 'HOD' ||
+    user?.role === 'FACULTY';
 
   const { data: rawNotices, isLoading } = useQuery({
     queryKey: ['notices'],
@@ -163,7 +164,7 @@ export function NoticesPage() {
                         {n.title}
                       </h3>
                     </div>
-                    <Badge variant={n.priority === 'URGENT' || n.priority === 'HIGH' ? 'danger' : 'warning'}>
+                    <Badge variant={n.priority === 'CRITICAL' || n.priority === 'HIGH' ? 'danger' : 'warning'}>
                       {n.priority}
                     </Badge>
                   </div>
@@ -191,7 +192,7 @@ export function NoticesPage() {
                 <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">
                   {n.title}
                 </h3>
-                <Badge variant={n.priority === 'URGENT' || n.priority === 'HIGH' ? 'danger' : 'slate'}>
+                <Badge variant={n.priority === 'CRITICAL' || n.priority === 'HIGH' ? 'danger' : 'slate'}>
                   {n.priority}
                 </Badge>
               </div>
@@ -238,9 +239,9 @@ export function NoticesPage() {
               value={priority}
               onChange={(e) => setPriority(e.target.value as NoticePriority)}
               options={[
-                { label: 'Normal', value: 'NORMAL' },
+                { label: 'Normal', value: 'MEDIUM' },
                 { label: 'High', value: 'HIGH' },
-                { label: 'Urgent Alert', value: 'URGENT' },
+                { label: 'Critical Alert', value: 'CRITICAL' },
                 { label: 'Low', value: 'LOW' },
               ]}
             />
@@ -250,7 +251,6 @@ export function NoticesPage() {
               onChange={(e) => setTargetAudience(e.target.value as TargetAudience)}
               options={[
                 { label: 'All Campus Community', value: 'ALL' },
-                { label: 'Students Only', value: 'STUDENTS' },
                 { label: 'Faculty Only', value: 'FACULTY' },
                 { label: 'Staff Only', value: 'STAFF' },
               ]}

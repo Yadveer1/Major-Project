@@ -35,6 +35,7 @@ public class CertificateService {
     private final UserRepository userRepository;
     private final SequenceGeneratorService sequenceGeneratorService;
     private final AuditLogService auditLogService;
+    private final com.campusos.notification.service.NotificationService notificationService;
 
     @Transactional
     public CertificateDto.Response issueCertificate(CertificateDto.IssueRequest request, UserPrincipal currentUser) {
@@ -69,6 +70,8 @@ public class CertificateService {
                 .build();
 
         Certificate saved = certificateRepository.save(cert);
+        notificationService.sendNotification(student, com.campusos.notification.model.NotificationType.CERTIFICATE_AVAILABLE,
+                "Certificate available", "Your certificate " + certificateNumber + " is available.", "CERTIFICATE", saved.getId().toString());
         auditLogService.recordAction(currentUser.getEmail(), "ISSUE_CERTIFICATE", "CERTIFICATE",
                 saved.getId().toString(), null, "Issued " + certificateNumber + " to " + student.getName(), null);
 
@@ -81,7 +84,14 @@ public class CertificateService {
         Certificate cert = certificateRepository.findByCertificateNumber(certificateNumber.trim().toUpperCase())
                 .orElseThrow(() -> new ResourceNotFoundException("Certificate not found with number: " + certificateNumber));
 
-        return CertificateDto.PublicVerificationResponse.fromEntity(cert);
+        String rawSignature = cert.getCertificateNumber() + ":" + cert.getStudent().getId() + ":" + cert.getEvent().getId() + ":" + cert.getIssueDate();
+        String expected = computeSha256(rawSignature);
+        boolean verified = cert.getVerificationHash() != null && MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.UTF_8), cert.getVerificationHash().getBytes(StandardCharsets.UTF_8));
+        CertificateDto.PublicVerificationResponse response = CertificateDto.PublicVerificationResponse.fromEntity(cert);
+        response.setVerified(verified);
+        response.setStatus(verified ? "VALID_AUTHENTIC_CREDENTIAL" : "INVALID_CREDENTIAL");
+        return response;
     }
 
     @Transactional(readOnly = true)

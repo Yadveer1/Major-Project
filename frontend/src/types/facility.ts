@@ -1,24 +1,25 @@
 export type FacilityType =
-  | 'LAB'
+  | 'LABORATORY'
   | 'AUDITORIUM'
   | 'SEMINAR_HALL'
-  | 'SPORTS_GROUND'
+  | 'SPORTS_FACILITY'
   | 'CLASSROOM'
   | 'CONFERENCE_ROOM'
+  | 'MEETING_ROOM'
+  | 'WORKSHOP'
   | 'OTHER';
 
-export type FacilityStatus = 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';
+export type FacilityStatus = 'AVAILABLE' | 'BOOKED' | 'UNDER_MAINTENANCE' | 'TEMPORARILY_UNAVAILABLE';
 
 export interface FacilityResponse {
   id: number;
   name: string;
-  code: string;
-  type: FacilityType;
+  facilityType: FacilityType;
   building: string;
   floor: string;
   capacity: number;
   status: FacilityStatus;
-  equipment?: string[];
+  equipment?: string;
   description?: string;
   imageUrl?: string;
   departmentId?: number;
@@ -34,13 +35,8 @@ export type BookingStatus =
 
 export interface BookingResponse {
   id: number;
-  facilityId: number;
-  facilityName: string;
-  facilityBuilding?: string;
-  facilityFloor?: string;
-  userId: number;
-  userName: string;
-  userEmail: string;
+  facility: FacilityResponse;
+  requester: { id: number; name: string; email: string };
   bookingDate: string;
   startTime: string;
   endTime: string;

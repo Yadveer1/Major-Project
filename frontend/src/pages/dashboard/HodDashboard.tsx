@@ -155,10 +155,10 @@ export function HodDashboard() {
                   >
                     <div>
                       <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        {b.facilityName}
+                        {b.facility.name}
                       </p>
                       <p className="text-[11px] text-slate-400">
-                        By {b.userName} • {formatDate(b.bookingDate)}
+                        By {b.requester.name} • {formatDate(b.bookingDate)}
                       </p>
                     </div>
                     <StatusBadge status={b.status} />

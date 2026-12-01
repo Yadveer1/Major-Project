@@ -76,6 +76,8 @@ export function PriorityBadge({ priority }: { priority: ComplaintPriority | stri
   switch (priority) {
     case 'URGENT':
       return <Badge variant="danger" dot>⚡ URGENT</Badge>;
+    case 'CRITICAL':
+      return <Badge variant="danger" dot>⚡ CRITICAL</Badge>;
     case 'HIGH':
       return <Badge variant="danger" dot>▲ HIGH</Badge>;
     case 'MEDIUM':

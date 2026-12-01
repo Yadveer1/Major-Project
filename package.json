@@ -1,5 +1,8 @@
 {
   "name": "major-project",
   "private": true,
-  "description": "UniNexa - Unified Smart Campus Operations Platform"
+  "description": "UniNexa - Unified Smart Campus Operations Platform",
+  "scripts": {
+    "start": "node scripts/start.cjs"
+  }
 }

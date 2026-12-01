@@ -53,8 +53,8 @@ public class NoticeController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get notice details by ID")
-    public ResponseEntity<ApiResponse<NoticeDto.Response>> getNoticeById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(noticeService.getNoticeById(id)));
+    public ResponseEntity<ApiResponse<NoticeDto.Response>> getNoticeById(@PathVariable Long id, @CurrentUser UserPrincipal currentUser) {
+        return ResponseEntity.ok(ApiResponse.success(noticeService.getNoticeById(id, currentUser)));
     }
 
     @PostMapping

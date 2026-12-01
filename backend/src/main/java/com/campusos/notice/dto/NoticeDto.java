@@ -34,6 +34,7 @@ public class NoticeDto {
         private Integer targetYear;
         private String targetSection;
         private Priority priority;
+        private Boolean pinned;
         private Instant expiresAt;
         private NoticeStatus status;
     }
@@ -52,6 +53,7 @@ public class NoticeDto {
         private Integer targetYear;
         private String targetSection;
         private Priority priority;
+        private boolean pinned;
         private Instant publishedAt;
         private Instant expiresAt;
         private NoticeStatus status;
@@ -70,6 +72,7 @@ public class NoticeDto {
                     .targetYear(entity.getTargetYear())
                     .targetSection(entity.getTargetSection())
                     .priority(entity.getPriority())
+                    .pinned(Boolean.TRUE.equals(entity.getPinned()))
                     .publishedAt(entity.getPublishedAt())
                     .expiresAt(entity.getExpiresAt())
                     .status(entity.getStatus())

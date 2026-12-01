@@ -11,7 +11,7 @@ import { getInitials } from '@/utils/formatters';
 import toast from 'react-hot-toast';
 
 export function ProfilePage() {
-  const { user, fetchCurrentUser } = useAuthStore();
+  const { user, logout } = useAuthStore();
 
   // Password state
   const [oldPassword, setOldPassword] = useState('');
@@ -23,11 +23,12 @@ export function ProfilePage() {
       if (!user) throw new Error('Not logged in');
       return userApi.changePassword(user.id, { oldPassword, newPassword });
     },
-    onSuccess: () => {
-      toast.success('Password changed successfully!');
+    onSuccess: async () => {
+      toast.success('Password changed. Please sign in again.');
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      await logout();
     },
     onError: (err: any) => {
       toast.error(err.response?.data?.message || 'Failed to change password');

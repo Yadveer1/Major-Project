@@ -115,29 +115,29 @@ export function ServiceRequestDetailsPage() {
           </div>
         </div>
 
-        {isStaffOrAdmin && request.status !== 'FULFILLED' && request.status !== 'REJECTED' && (
+        {isStaffOrAdmin && request.status !== 'COMPLETED' && request.status !== 'CLOSED' && request.status !== 'REJECTED' && (
           <div className="flex items-center gap-2">
-            <Button
+            {request.status === 'IN_PROGRESS' && <Button
               size="sm"
               onClick={() => {
-                setSelectedStatus('FULFILLED');
+                setSelectedStatus('COMPLETED');
                 setIsUpdateStatusModalOpen(true);
               }}
               variant="success"
               leftIcon={<CheckCircle2 className="w-4 h-4" />}
             >
               Fulfill Request
-            </Button>
-            <Button
+            </Button>}
+            {request.status !== 'IN_PROGRESS' && <Button
               size="sm"
               variant="outline"
               onClick={() => {
-                setSelectedStatus('IN_PROGRESS');
+                setSelectedStatus(request.status === 'SUBMITTED' || request.status === 'UNDER_REVIEW' ? 'APPROVED' : 'IN_PROGRESS');
                 setIsUpdateStatusModalOpen(true);
               }}
             >
-              Update Status
-            </Button>
+              {request.status === 'SUBMITTED' || request.status === 'UNDER_REVIEW' ? 'Approve Request' : 'Start Work'}
+            </Button>}
           </div>
         )}
       </div>
@@ -209,7 +209,7 @@ export function ServiceRequestDetailsPage() {
                   </div>
                 )}
 
-                {request.status === 'FULFILLED' && (
+                {request.status === 'COMPLETED' && (
                   <div className="relative">
                     <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-white dark:ring-slate-900" />
                     <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">

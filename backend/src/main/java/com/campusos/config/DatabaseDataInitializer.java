@@ -11,6 +11,8 @@ import com.campusos.facility.model.FacilityType;
 import com.campusos.facility.repository.FacilityRepository;
 import com.campusos.sla.model.SlaPolicy;
 import com.campusos.sla.repository.SlaPolicyRepository;
+import com.campusos.service_request.model.ServiceType;
+import com.campusos.service_request.repository.ServiceTypeRepository;
 import com.campusos.user.model.*;
 import com.campusos.user.repository.PermissionRepository;
 import com.campusos.user.repository.RoleRepository;
@@ -42,6 +44,7 @@ public class DatabaseDataInitializer implements ApplicationRunner {
     private final SlaPolicyRepository slaPolicyRepository;
     private final FacilityRepository facilityRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ServiceTypeRepository serviceTypeRepository;
 
     @Override
     @Transactional
@@ -85,6 +88,14 @@ public class DatabaseDataInitializer implements ApplicationRunner {
         Department maintenanceDept = getOrCreateDept("MAINTENANCE", "Campus Facilities & Maintenance", "Service Block");
         Department securityDept = getOrCreateDept("SECURITY", "Campus Security Operations", "Main Gate");
         Department itSupportDept = getOrCreateDept("IT_SUPPORT", "Information Technology Support", "IT Center");
+
+        if (serviceTypeRepository.count() == 0) {
+            serviceTypeRepository.saveAll(List.of(
+                    ServiceType.builder().code("BONAFIDE").name("Bonafide certificate").targetDepartment(adminDept).build(),
+                    ServiceType.builder().code("ID_CARD").name("Student ID card").targetDepartment(adminDept).build(),
+                    ServiceType.builder().code("NOC").name("No objection certificate").targetDepartment(adminDept).build(),
+                    ServiceType.builder().code("LEAVE").name("Leave approval").targetDepartment(adminDept).build()));
+        }
 
         // 4. Seed SLA Policies
         seedSlaPolicy(Priority.CRITICAL, 4, 2);

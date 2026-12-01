@@ -81,6 +81,11 @@ public class ClubController {
         return new ResponseEntity<>(ApiResponse.created("Recruitment drive published successfully", response), HttpStatus.CREATED);
     }
 
+    @GetMapping("/{id}/recruitments")
+    public ResponseEntity<ApiResponse<List<ClubDto.RecruitmentResponse>>> getRecruitments(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(clubService.getRecruitments(id)));
+    }
+
     @PostMapping("/recruitments/{recruitmentId}/apply")
     @SecurityRequirement(name = "Bearer Authentication")
     @Operation(summary = "Apply for club position", description = "Student application for an open recruitment drive")
@@ -90,6 +95,13 @@ public class ClubController {
             @CurrentUser UserPrincipal currentUser) {
         ClubDto.ApplicationResponse response = clubService.applyForClub(recruitmentId, request, currentUser);
         return new ResponseEntity<>(ApiResponse.created("Application submitted successfully", response), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/recruitments/{recruitmentId}/applications")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'CLUB_COORDINATOR')")
+    public ResponseEntity<ApiResponse<List<ClubDto.ApplicationResponse>>> getApplications(
+            @PathVariable Long recruitmentId, @CurrentUser UserPrincipal currentUser) {
+        return ResponseEntity.ok(ApiResponse.success(clubService.getApplications(recruitmentId, currentUser)));
     }
 
     @PatchMapping("/applications/{applicationId}/decision")

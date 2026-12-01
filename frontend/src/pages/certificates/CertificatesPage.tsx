@@ -287,10 +287,11 @@ export function CertificatesPage() {
             onChange={(e) => setCertType(e.target.value as CertificateType)}
             options={[
               { label: 'Participation', value: 'PARTICIPATION' },
-              { label: 'Merit', value: 'MERIT' },
-              { label: 'Completion', value: 'COMPLETION' },
+              { label: 'Volunteer', value: 'VOLUNTEER' },
+              { label: 'Runner-up', value: 'RUNNER_UP' },
               { label: 'Winner', value: 'WINNER' },
-              { label: 'Appreciation', value: 'APPRECIATION' },
+              { label: 'Coordinator', value: 'COORDINATOR' },
+              { label: 'Organizer', value: 'ORGANIZER' },
             ]}
           />
 

@@ -14,8 +14,9 @@ export interface ComplaintAnalytics {
   byPriority: { priority: string; count: number }[];
   byStatus: { status: string; count: number }[];
   monthlyTrend: { month: string; count: number; resolvedCount: number }[];
-  slaCompliancePercentage: number;
+  slaCompliancePercentage?: number;
   averageResolutionHours: number;
+  resolvedComplaints: number;
 }
 
 export interface EventAnalytics {

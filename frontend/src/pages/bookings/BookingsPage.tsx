@@ -151,6 +151,16 @@ export function BookingsPage() {
     },
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: bookingApi.cancelBooking,
+    onSuccess: () => {
+      toast.success('Booking cancelled');
+      queryClient.invalidateQueries({ queryKey: ['bookings-me'] });
+      queryClient.invalidateQueries({ queryKey: ['bookings-all'] });
+    },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to cancel booking'),
+  });
+
   const handleSubmitBooking = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFacilityId || !purpose.trim()) {
@@ -216,7 +226,7 @@ export function BookingsPage() {
               <TableHead>Time Slot</TableHead>
               <TableHead>Purpose</TableHead>
               <TableHead>Status</TableHead>
-              {isStaffOrAdmin && <TableHead>Admin Actions</TableHead>}
+              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -225,13 +235,13 @@ export function BookingsPage() {
                 <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
                   <div className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-brand-600 shrink-0" />
-                    <span>{b.facilityName}</span>
+                    <span>{b.facility.name}</span>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-slate-600 dark:text-slate-300">
                   <div className="flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5 text-slate-400" />
-                    <span>{b.userName}</span>
+                    <span>{b.requester.name}</span>
                   </div>
                 </TableCell>
                 <TableCell className="text-xs text-slate-700 dark:text-slate-300">
@@ -276,6 +286,7 @@ export function BookingsPage() {
                     )}
                   </TableCell>
                 )}
+                {!isStaffOrAdmin && <TableCell>{b.requester.id === user?.id && (b.status === 'PENDING' || b.status === 'APPROVED') ? <Button size="sm" variant="outline" onClick={() => cancelMutation.mutate(b.id)} isLoading={cancelMutation.isPending}>Cancel</Button> : <span className="text-xs text-slate-400">—</span>}</TableCell>}
               </TableRow>
             ))}
           </TableBody>
@@ -299,7 +310,7 @@ export function BookingsPage() {
               setAvailabilityResult(null);
             }}
             options={facilities
-              .filter((f) => f.status === 'ACTIVE')
+              .filter((f) => f.status === 'AVAILABLE')
               .map((f) => ({
                 label: `${f.name} (${f.building} - Cap: ${f.capacity})`,
                 value: f.id,
@@ -419,7 +430,7 @@ export function BookingsPage() {
           <p className="text-xs text-slate-500">
             Please provide a reason for rejecting the booking request for{' '}
             <span className="font-semibold text-slate-800">
-              {selectedBookingForDecision?.facilityName}
+              {selectedBookingForDecision?.facility.name}
             </span>
             .
           </p>

@@ -1,5 +1,5 @@
 export type ItemType = 'LOST' | 'FOUND';
-export type LostFoundStatus = 'REPORTED' | 'CLAIMED' | 'VERIFIED_RETURNED' | 'CLOSED';
+export type LostFoundStatus = 'REPORTED' | 'UNDER_REVIEW' | 'CLAIMED' | 'VERIFIED' | 'RETURNED' | 'CLOSED';
 
 export interface LostFoundItemResponse {
   id: number;

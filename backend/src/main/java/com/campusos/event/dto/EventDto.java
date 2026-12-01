@@ -107,6 +107,8 @@ public class EventDto {
         private Integer capacity;
         private Integer registeredCount;
         private boolean full;
+        @com.fasterxml.jackson.annotation.JsonProperty("isRegistered")
+        private boolean registered;
         private Instant registrationDeadline;
         private EventType eventType;
         private String rules;

@@ -48,6 +48,9 @@ class CertificateServiceTest {
     @Mock
     private AuditLogService auditLogService;
 
+    @Mock
+    private com.campusos.notification.service.NotificationService notificationService;
+
     @InjectMocks
     private CertificateService certificateService;
 
@@ -128,7 +131,7 @@ class CertificateServiceTest {
 
     @Test
     @DisplayName("Should verify certificate publicly by number")
-    void testPublicVerification() {
+    void testPublicVerification() throws Exception {
         Certificate cert = Certificate.builder()
                 .id(1L)
                 .certificateNumber("CERT-2026-000001")
@@ -137,7 +140,7 @@ class CertificateServiceTest {
                 .certificateType(CertificateType.PARTICIPATION)
                 .issueDate(LocalDate.now())
                 .institution("CampusOS Smart University")
-                .verificationHash("abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890")
+                .verificationHash(java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(("CERT-2026-000001:" + student.getId() + ":" + event.getId() + ":" + LocalDate.now()).getBytes(java.nio.charset.StandardCharsets.UTF_8))))
                 .build();
 
         when(certificateRepository.findByCertificateNumber("CERT-2026-000001")).thenReturn(Optional.of(cert));
@@ -146,6 +149,8 @@ class CertificateServiceTest {
 
         assertNotNull(verification);
         assertTrue(verification.isVerified());
+        cert.setVerificationHash("altered");
+        assertFalse(certificateService.verifyCertificate("CERT-2026-000001").isVerified());
         assertEquals("CERT-2026-000001", verification.getCertificateNumber());
         assertEquals("Bob Student", verification.getRecipientName());
         assertEquals("Hackathon 2026", verification.getEventTitle());

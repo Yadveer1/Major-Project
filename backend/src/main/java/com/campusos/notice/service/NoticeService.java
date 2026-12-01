@@ -66,8 +66,16 @@ public class NoticeService {
     }
 
     @Transactional(readOnly = true)
-    public NoticeDto.Response getNoticeById(Long id) {
+    public NoticeDto.Response getNoticeById(Long id, UserPrincipal currentUser) {
         Notice notice = getNoticeEntity(id);
+        boolean manager = currentUser != null && List.of("SUPER_ADMIN", "ADMIN", "HOD", "FACULTY").contains(currentUser.getRole());
+        boolean visible = notice.getStatus() == NoticeStatus.PUBLISHED &&
+                (notice.getExpiresAt() == null || notice.getExpiresAt().isAfter(Instant.now())) &&
+                (notice.getTargetAudience() == NoticeTargetAudience.ALL ||
+                 (currentUser != null && notice.getTargetAudience().name().equals(currentUser.getRole())) ||
+                 (currentUser != null && notice.getTargetAudience() == NoticeTargetAudience.DEPARTMENT &&
+                  notice.getDepartment() != null && notice.getDepartment().getId().equals(currentUser.getDepartmentId())));
+        if (!manager && !visible) throw new ResourceNotFoundException("Notice", "id", id);
         return NoticeDto.Response.fromEntity(notice);
     }
 
@@ -93,6 +101,7 @@ public class NoticeService {
                 .targetYear(request.getTargetYear())
                 .targetSection(request.getTargetSection())
                 .priority(request.getPriority() != null ? request.getPriority() : Priority.MEDIUM)
+                .pinned(Boolean.TRUE.equals(request.getPinned()))
                 .publishedAt(status == NoticeStatus.PUBLISHED ? Instant.now() : null)
                 .expiresAt(request.getExpiresAt())
                 .status(status)
@@ -120,6 +129,7 @@ public class NoticeService {
         if (request.getPriority() != null) {
             notice.setPriority(request.getPriority());
         }
+        if (request.getPinned() != null) notice.setPinned(request.getPinned());
         notice.setExpiresAt(request.getExpiresAt());
         if (request.getStatus() != null) {
             notice.setStatus(request.getStatus());

@@ -37,6 +37,7 @@ public class BookingService {
     private final FacilityRepository facilityRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final com.campusos.notification.service.NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public BookingDto.AvailabilityResponse checkAvailability(Long facilityId, LocalDate date, LocalTime startTime, LocalTime endTime) {
@@ -178,6 +179,10 @@ public class BookingService {
         }
 
         FacilityBooking updated = bookingRepository.save(booking);
+
+        notificationService.sendNotification(updated.getRequester(),
+                Boolean.TRUE.equals(dto.getApproved()) ? com.campusos.notification.model.NotificationType.BOOKING_APPROVED : com.campusos.notification.model.NotificationType.BOOKING_REJECTED,
+                "Booking decision", "Your booking for " + updated.getFacility().getName() + " was " + updated.getStatus() + ".", "BOOKING", id.toString());
 
         auditLogService.recordAction(currentUser.getEmail(), "DECIDE_BOOKING", "FACILITY_BOOKING",
                 id.toString(), BookingStatus.PENDING.name(), updated.getStatus().name(), null);

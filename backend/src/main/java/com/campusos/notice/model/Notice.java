@@ -57,6 +57,10 @@ public class Notice extends BaseEntity {
     @Builder.Default
     private Priority priority = Priority.MEDIUM;
 
+    @Column(name = "pinned")
+    @Builder.Default
+    private Boolean pinned = false;
+
     @Column(name = "published_at")
     private Instant publishedAt;
 

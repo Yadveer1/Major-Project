@@ -80,6 +80,7 @@ public class ComplaintDto {
     public static class CommentRequest {
         @NotBlank(message = "Comment text is required")
         private String comment;
+        @com.fasterxml.jackson.annotation.JsonProperty("isInternal")
         private boolean isInternal;
     }
 
@@ -200,6 +201,7 @@ public class ComplaintDto {
         private Long id;
         private UserDto.SummaryResponse author;
         private String comment;
+        @com.fasterxml.jackson.annotation.JsonProperty("isInternal")
         private boolean isInternal;
         private Instant createdAt;
 

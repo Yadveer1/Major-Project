@@ -21,7 +21,7 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
             "(:deptId IS NULL OR r.assignedDepartment.id = :deptId) AND " +
             "(:staffId IS NULL OR r.assignedStaff.id = :staffId) AND " +
             "(:status IS NULL OR r.status = :status) AND " +
-            "(:query IS NULL OR LOWER(r.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(r.requestNumber) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(r.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR LOWER(r.requestNumber) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<ServiceRequest> searchServiceRequests(
             @Param("requesterId") Long requesterId,
             @Param("deptId") Long deptId,

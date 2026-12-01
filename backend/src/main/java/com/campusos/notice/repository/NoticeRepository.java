@@ -21,8 +21,8 @@ public interface NoticeRepository extends JpaRepository<Notice, Long> {
             "n.status = :status AND " +
             "(n.expiresAt IS NULL OR n.expiresAt > :now) AND " +
             "(n.targetAudience = com.campusos.notice.model.NoticeTargetAudience.ALL OR " +
-            "(:audience IS NULL OR n.targetAudience = :audience) OR " +
-            "(:deptId IS NULL OR n.department.id = :deptId))")
+            "(:audience IS NOT NULL AND n.targetAudience = :audience) OR " +
+            "(n.targetAudience = com.campusos.notice.model.NoticeTargetAudience.DEPARTMENT AND :deptId IS NOT NULL AND n.department.id = :deptId))")
     Page<Notice> findVisibleNotices(
             @Param("status") NoticeStatus status,
             @Param("audience") NoticeTargetAudience audience,
@@ -36,7 +36,7 @@ public interface NoticeRepository extends JpaRepository<Notice, Long> {
             "(:status IS NULL OR n.status = :status) AND " +
             "(:audience IS NULL OR n.targetAudience = :audience) AND " +
             "(:deptId IS NULL OR n.department.id = :deptId) AND " +
-            "(:query IS NULL OR LOWER(n.title) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(n.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<Notice> searchAllNotices(
             @Param("status") NoticeStatus status,
             @Param("audience") NoticeTargetAudience audience,

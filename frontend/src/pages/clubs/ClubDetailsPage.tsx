@@ -40,6 +40,7 @@ export function ClubDetailsPage() {
   const [isAddMemberOpen, setIsAddMemberOpen] = useState(false);
   const [selectedRecruitmentId, setSelectedRecruitmentId] = useState<number | null>(null);
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const [reviewRecruitmentId, setReviewRecruitmentId] = useState<number | null>(null);
 
   // Task form
   const [taskTitle, setTaskTitle] = useState('');
@@ -79,10 +80,27 @@ export function ClubDetailsPage() {
     enabled: !!id,
   });
 
+  const { data: recruitments = [] } = useQuery({
+    queryKey: ['club-recruitments', id],
+    queryFn: async () => id ? (await clubApi.getRecruitments(id)).data : [],
+    enabled: !!id,
+  });
+
   const isCoordinator =
     user?.role === 'ADMIN' ||
     user?.role === 'SUPER_ADMIN' ||
     user?.id === club?.coordinatorId;
+
+  const { data: applications = [] } = useQuery({
+    queryKey: ['club-applications', reviewRecruitmentId],
+    queryFn: async () => reviewRecruitmentId ? (await clubApi.getApplications(reviewRecruitmentId)).data : [],
+    enabled: !!reviewRecruitmentId && isCoordinator,
+  });
+  const decisionMutation = useMutation({
+    mutationFn: ({ applicationId, status }: { applicationId: number; status: ApplicationStatus }) => clubApi.decideApplication(applicationId, status),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['club-applications', reviewRecruitmentId] }); toast.success('Application updated'); },
+    onError: (err: any) => toast.error(err.response?.data?.message || 'Failed to update application'),
+  });
 
   // Mutations
   const createTaskMutation = useMutation({
@@ -129,6 +147,7 @@ export function ClubDetailsPage() {
     onSuccess: () => {
       toast.success('Recruitment drive launched');
       queryClient.invalidateQueries({ queryKey: ['club', id] });
+      queryClient.invalidateQueries({ queryKey: ['club-recruitments', id] });
       setIsRecruitmentModalOpen(false);
       setRecruitmentTitle('');
       setRecruitmentDesc('');
@@ -392,28 +411,40 @@ export function ClubDetailsPage() {
               Students can apply for leadership, tech, design, and operations roles in this club.
             </p>
 
-            <div className="p-4 rounded-xl bg-brand-50/50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {recruitments.length === 0 && <p className="text-sm text-slate-500">No open recruitment drives.</p>}
+            {recruitments.map((recruitment) => <div key={recruitment.id} className="p-4 rounded-xl bg-brand-50/50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300">
-                  Annual Induction Drive 2026
+                  Recruitment drive
                 </span>
                 <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 mt-0.5">
-                  Core Engineering & Design Leads
+                  {recruitment.title}
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
-                  Positions: Frontend Developer, Technical Writer, Social Media Coordinator
+                  {recruitment.description}
                 </p>
               </div>
               <Button
                 size="sm"
                 onClick={() => {
-                  setSelectedRecruitmentId(1);
+                  setSelectedRecruitmentId(recruitment.id);
                   setIsApplyModalOpen(true);
                 }}
               >
                 Apply for Position
               </Button>
-            </div>
+              {isCoordinator && <Button size="sm" variant="outline" onClick={() => setReviewRecruitmentId(recruitment.id)}>Review Applications</Button>}
+            </div>)}
+            {reviewRecruitmentId && <div className="space-y-3">
+              <h4 className="font-semibold">Applications</h4>
+              {applications.length === 0 && <p className="text-sm text-slate-500">No applications yet.</p>}
+              {applications.map(application => <div key={application.id} className="rounded-xl border p-3 space-y-2">
+                <p className="text-sm font-semibold">{application.applicantName} — {application.positionApplied}</p>
+                <p className="text-xs">{application.statementOfPurpose}</p>
+                <p className="text-xs">{application.status}</p>
+                <div className="flex gap-2"><Button size="sm" variant="success" onClick={() => decisionMutation.mutate({ applicationId: application.id, status: 'SELECTED' })}>Select</Button><Button size="sm" variant="outline" onClick={() => decisionMutation.mutate({ applicationId: application.id, status: 'REJECTED' })}>Reject</Button></div>
+              </div>)}
+            </div>}
           </div>
         </div>
       )}
@@ -573,9 +604,8 @@ export function ClubDetailsPage() {
             onChange={(e) => setNewMemberRole(e.target.value)}
             options={[
               { label: 'General Member', value: 'MEMBER' },
-              { label: 'Core Lead', value: 'CORE_LEAD' },
-              { label: 'Treasurer', value: 'TREASURER' },
-              { label: 'Secretary', value: 'SECRETARY' },
+              { label: 'Core Member', value: 'CORE_MEMBER' },
+              { label: 'Coordinator', value: 'COORDINATOR' },
             ]}
           />
           <div className="flex justify-end gap-3 pt-2">

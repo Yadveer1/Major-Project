@@ -180,10 +180,11 @@ export function ServiceRequestsPage() {
               }}
               options={[
                 { label: 'Submitted', value: 'SUBMITTED' },
-                { label: 'Pending Approval', value: 'PENDING_APPROVAL' },
+                { label: 'Under Review', value: 'UNDER_REVIEW' },
                 { label: 'Approved', value: 'APPROVED' },
                 { label: 'In Progress', value: 'IN_PROGRESS' },
-                { label: 'Fulfilled', value: 'FULFILLED' },
+                { label: 'Assigned', value: 'ASSIGNED' },
+                { label: 'Completed', value: 'COMPLETED' },
                 { label: 'Rejected', value: 'REJECTED' },
               ]}
             />

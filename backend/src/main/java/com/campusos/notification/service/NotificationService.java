@@ -14,6 +14,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 
@@ -41,17 +43,23 @@ public class NotificationService {
 
         Notification saved = notificationRepository.save(notification);
 
-        // Push real-time event via WebSocket STOMP
-        try {
-            NotificationDto.Response payload = NotificationDto.Response.fromEntity(saved);
-            // Targeted direct message to user queue
-            messagingTemplate.convertAndSend("/topic/user/" + recipient.getId() + "/notifications", payload);
-            // General topic
-            messagingTemplate.convertAndSend("/topic/notifications", payload);
-            log.debug("Dispatched WebSocket notification to user id={}", recipient.getId());
-        } catch (Exception ex) {
-            log.warn("WebSocket push failed for user id={}: {}. Persisted notification remains available in DB.",
-                    recipient.getId(), ex.getMessage());
+        NotificationDto.Response payload = NotificationDto.Response.fromEntity(saved);
+        String recipientEmail = recipient.getEmail();
+        Long recipientId = recipient.getId();
+        Runnable dispatch = () -> {
+            try {
+                messagingTemplate.convertAndSendToUser(recipientEmail, "/queue/notifications", payload);
+                log.debug("Dispatched WebSocket notification to user id={}", recipientId);
+            } catch (Exception ex) {
+                log.warn("WebSocket push failed for user id={}: {}. Persisted notification remains available in DB.", recipientId, ex.getMessage());
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { dispatch.run(); }
+            });
+        } else {
+            dispatch.run();
         }
 
         return saved;

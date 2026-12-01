@@ -244,7 +244,7 @@ export function LostFoundPage() {
               </div>
 
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                {item.type === 'FOUND' && item.status !== 'VERIFIED_RETURNED' && (
+                {item.type === 'FOUND' && item.status !== 'RETURNED' && item.status !== 'CLOSED' && (
                   <Button
                     size="sm"
                     variant="outline"

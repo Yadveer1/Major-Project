@@ -1,4 +1,4 @@
-export type ComplaintPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+export type ComplaintPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
 export type ComplaintStatus =
   | 'SUBMITTED'
@@ -74,7 +74,7 @@ export interface CreateComplaintRequest {
   title: string;
   description: string;
   location: string;
-  categoryId?: number;
+  categoryCode?: string;
   priority?: ComplaintPriority;
   attachmentUrls?: string[];
 }

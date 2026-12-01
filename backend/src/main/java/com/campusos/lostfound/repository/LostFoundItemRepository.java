@@ -17,7 +17,7 @@ public interface LostFoundItemRepository extends JpaRepository<LostFoundItem, Lo
             "(:type IS NULL OR i.itemType = :type) AND " +
             "(:status IS NULL OR i.status = :status) AND " +
             "(:category IS NULL OR LOWER(i.category) = LOWER(:category)) AND " +
-            "(:query IS NULL OR LOWER(i.title) LIKE LOWER(CONCAT('%', :query, '%')) OR LOWER(i.location) LIKE LOWER(CONCAT('%', :query, '%')))")
+            "(CAST(:query AS string) IS NULL OR LOWER(i.title) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')) OR LOWER(i.location) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))")
     Page<LostFoundItem> searchItems(
             @Param("type") ItemType type,
             @Param("status") LostFoundStatus status,

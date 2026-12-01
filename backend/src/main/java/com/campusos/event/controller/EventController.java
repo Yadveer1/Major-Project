@@ -49,8 +49,8 @@ public class EventController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get event by ID")
-    public ResponseEntity<ApiResponse<EventDto.Response>> getEventById(@PathVariable Long id) {
-        return ResponseEntity.ok(ApiResponse.success(eventService.getEventById(id)));
+    public ResponseEntity<ApiResponse<EventDto.Response>> getEventById(@PathVariable Long id, @CurrentUser UserPrincipal currentUser) {
+        return ResponseEntity.ok(ApiResponse.success(eventService.getEventById(id, currentUser)));
     }
 
     @PostMapping
