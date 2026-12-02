@@ -2,7 +2,8 @@ package com.campusos.config;
 
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.cache.support.NoOpCacheManager;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -24,6 +25,7 @@ import java.time.Duration;
 public class RedisConfig {
 
     @Bean
+    @ConditionalOnProperty(name = "app.cache.redis-enabled", havingValue = "true")
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
@@ -37,20 +39,22 @@ public class RedisConfig {
 
     @Bean
     @Primary
+    @ConditionalOnProperty(name = "app.cache.redis-enabled", havingValue = "true")
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        try {
-            RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
+        RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig()
                     .entryTtl(Duration.ofMinutes(15))
                     .serializeKeysWith(RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                     .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(new GenericJackson2JsonRedisSerializer()))
                     .disableCachingNullValues();
 
-            return RedisCacheManager.builder(connectionFactory)
+        return RedisCacheManager.builder(connectionFactory)
                     .cacheDefaults(config)
                     .build();
-        } catch (Exception e) {
-            // Graceful fallback to concurrent in-memory cache if Redis is not available
-            return new ConcurrentMapCacheManager("analytics", "notices", "public_verification");
-        }
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.cache.redis-enabled", havingValue = "false", matchIfMissing = true)
+    public CacheManager noOpCacheManager() {
+        return new NoOpCacheManager();
     }
 }
